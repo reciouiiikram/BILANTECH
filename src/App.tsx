@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlaskConical, Plus, History, Loader2, Trash2, FileText, Presentation, FileSliders } from 'lucide-react';
+import { FlaskConical, Plus, History, Loader2, Trash2, FileText } from 'lucide-react';
 import { labCategories, testMap } from '@/lib/labData';
 import { runInterpretation } from '@/lib/interpreter';
 import { convertToBase } from '@/lib/units';
@@ -8,14 +8,11 @@ import { supabase } from '@/lib/supabase';
 import { CategoryInput, PatientInfo, EmptyState } from '@/components/CategoryInput';
 import { InterpretationView } from '@/components/InterpretationView';
 import { ChatBot } from '@/components/ChatBot';
-import { PitchDeck } from '@/components/PitchDeck';
-import TechSheet from '@/components/TechSheet';
+
 
 type View = 'dashboard' | 'input' | 'result' | 'history';
-type Mode = 'app' | 'pitch' | 'techsheet';
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('app');
   const [view, setView] = useState<View>('dashboard');
   const [patientName, setPatientName] = useState('');
   const [patientAge, setPatientAge] = useState('');
@@ -139,36 +136,6 @@ export default function App() {
     setHistory((prev) => prev.filter((h) => h.id !== id));
   }
 
-  if (mode === 'techsheet') {
-    return (
-      <div className="relative">
-        <button
-          onClick={() => setMode('app')}
-          className="no-print fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 text-slate-100 text-sm font-medium hover:bg-slate-700 transition-colors shadow-lg border border-white/10"
-        >
-          <FlaskConical className="w-4 h-4 text-teal-400" />
-          Retour à l'application
-        </button>
-        <TechSheet />
-      </div>
-    );
-  }
-
-  if (mode === 'pitch') {
-    return (
-      <div className="relative">
-        <button
-          onClick={() => setMode('app')}
-          className="fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 text-slate-100 text-sm font-medium hover:bg-slate-700 transition-colors shadow-lg border border-white/10"
-        >
-          <FlaskConical className="w-4 h-4 text-teal-400" />
-          Retour à l'application
-        </button>
-        <PitchDeck />
-      </div>
-    );
-  }
-
   const filledCount = Object.values(values).filter((v) => v !== '' && !isNaN(parseFloat(v))).length;
 
   return (
@@ -192,22 +159,6 @@ export default function App() {
                 <NavButton active={view === 'input'} onClick={() => setView('input')} icon={<Plus className="w-4 h-4" />} label="Nouvelle" />
                 <NavButton active={view === 'history'} onClick={() => setView('history')} icon={<History className="w-4 h-4" />} label="Historique" />
               </nav>
-              <button
-                onClick={() => setMode('techsheet')}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors ml-2"
-                title="Voir la fiche technique"
-              >
-                <FileSliders className="w-4 h-4" />
-                <span className="hidden sm:inline">Fiche technique</span>
-              </button>
-              <button
-                onClick={() => setMode('pitch')}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors ml-2"
-                title="Voir le pitch deck"
-              >
-                <Presentation className="w-4 h-4" />
-                <span className="hidden sm:inline">Pitch Deck</span>
-              </button>
             </div>
           </div>
         </div>
